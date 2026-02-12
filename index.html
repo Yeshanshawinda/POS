@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A+ Pets POS System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                            900: '#881337',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Dexie.js -->
+    <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Reports -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body
+    class="bg-gray-50 text-gray-800 font-sans antialiased h-screen overflow-hidden flex selection:bg-brand-500 selection:text-white">
+
+    <!-- Sidebar -->
+    <aside
+        class="w-64 bg-white border-r border-gray-200 flex flex-col h-full shadow-lg z-20 print:hidden relative transition-all duration-300"
+        id="sidebar">
+        <!-- Logo -->
+        <div class="h-20 flex items-center px-8 border-b border-gray-100 bg-brand-600 text-white shadow-sm">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
+                    <i class="fa-solid fa-paw text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight">A+ Pets</h1>
+                    <p class="text-xs text-brand-100 font-medium">POS System</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto py-6 px-4 space-y-1">
+            <button onclick="router.navigate('dashboard')"
+                class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition-colors group">
+                <i class="fa-solid fa-chart-pie text-lg text-gray-400 group-hover:text-brand-500 transition-colors"></i>
+                <span class="font-medium">Dashboard</span>
+            </button>
+
+            <button onclick="router.navigate('pos')"
+                class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition-colors group">
+                <i
+                    class="fa-solid fa-cash-register text-lg text-gray-400 group-hover:text-brand-500 transition-colors"></i>
+                <span class="font-medium">POS Terminal</span>
+            </button>
+
+            <button onclick="router.navigate('inventory')"
+                class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition-colors group">
+                <i
+                    class="fa-solid fa-boxes-stacked text-lg text-gray-400 group-hover:text-brand-500 transition-colors"></i>
+                <span class="font-medium">Inventory</span>
+            </button>
+
+            <button onclick="router.navigate('suppliers')"
+                class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition-colors group">
+                <i
+                    class="fa-solid fa-truck-field text-lg text-gray-400 group-hover:text-brand-500 transition-colors"></i>
+                <span class="font-medium">Suppliers</span>
+            </button>
+
+            <button onclick="router.navigate('reports')"
+                class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-brand-50 hover:text-brand-600 transition-colors group">
+                <i
+                    class="fa-solid fa-file-invoice-dollar text-lg text-gray-400 group-hover:text-brand-500 transition-colors"></i>
+                <span class="font-medium">Reports</span>
+            </button>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="px-6 py-4 border-t border-gray-100 bg-gray-50/50">
+            <button onclick="app.backupData()"
+                class="flex items-center space-x-2 text-sm text-gray-500 hover:text-brand-600 transition-colors w-full mb-3">
+                <i class="fa-solid fa-download"></i>
+                <span>Backup Data</span>
+            </button>
+            <label
+                class="flex items-center space-x-2 text-sm text-gray-500 hover:text-brand-600 transition-colors w-full cursor-pointer">
+                <i class="fa-solid fa-upload"></i>
+                <span>Restore Data</span>
+                <input type="file" id="restoreInput" class="hidden" accept=".json" onchange="app.restoreData(this)">
+            </label>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full bg-slate-50 relative overflow-hidden">
+
+        <!-- Top Application Bar -->
+        <header
+            class="h-20 bg-white border-b border-gray-200 shadow-sm flex items-center justify-between px-8 z-10 print:hidden">
+            <h2 id="page-title" class="text-2xl font-bold text-gray-800 tracking-tight">Dashboard</h2>
+
+            <div class="flex items-center space-x-6">
+                <!-- Search (Global) -->
+                <div class="relative group hidden md:block">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i
+                            class="fa-solid fa-magnifying-glass text-gray-400 group-focus-within:text-brand-500 transition-colors"></i>
+                    </div>
+                    <input type="text" placeholder="Search..."
+                        class="pl-10 pr-4 py-2 w-64 bg-slate-50 border-none rounded-full text-sm ring-1 ring-gray-200 focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all shadow-sm">
+                </div>
+
+                <!-- Date/Time -->
+                <div class="text-right">
+                    <div id="clock-time" class="text-lg font-bold text-gray-800 leading-none">00:00</div>
+                    <div id="clock-date" class="text-xs text-gray-500 font-medium mt-1">Mon, 01 Jan 2024</div>
+                </div>
+
+                <!-- User Profile / Logout -->
+                <div class="relative group">
+                    <button onclick="app.logout()" title="Logout"
+                        class="h-10 w-10 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 ring-2 ring-white shadow-md hover:bg-brand-600 hover:text-white transition-all">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic View Container -->
+        <div id="app-container" class="flex-1 overflow-auto p-8 relative">
+            <!-- Content Injected Here -->
+        </div>
+
+    </main>
+
+    <!-- Toast Component -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col space-y-3 pointer-events-none"></div>
+
+    <!-- Modals -->
+    <div id="modal-backdrop"
+        class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-40 hidden transition-opacity opacity-0 flex items-center justify-center"
+        onclick="if(event.target === this) modal.close()">
+        <div id="modal-content"
+            class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl transform scale-95 transition-all opacity-0 overflow-hidden relative m-4">
+            <!-- Modal Content Injected Here -->
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="db.js"></script>
+    <script src="utils.js"></script>
+    <script src="dashboard.js"></script>
+    <script src="pos.js"></script>
+    <script src="login.js"></script>
+    <script src="inventory.js"></script>
+    <script src="suppliers.js"></script>
+    <script src="reports.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

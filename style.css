@@ -1,0 +1,59 @@
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #e5e7eb;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #d1d5db;
+}
+
+/* Modal Animations */
+.modal-enter {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+.modal-enter #modal-content {
+    opacity: 1 !important;
+    transform: scale(1) !important;
+}
+.modal-leave {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+.modal-leave #modal-content {
+    opacity: 0 !important;
+    transform: scale(0.95) !important;
+}
+
+/* Print Styles */
+@media print {
+    @page { 
+        margin: 0; 
+        size: auto; 
+    }
+    body * {
+        visibility: hidden;
+    }
+    #receipt-print-area, #receipt-print-area * {
+        visibility: visible;
+    }
+    #receipt-print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    /* Hide Everything else */
+    aside, header, #toast-container, .no-print {
+        display: none !important; 
+    }
+}
